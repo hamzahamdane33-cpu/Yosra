@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yosra Mahfoudhi - Supply Chain Expert</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2a2622 0%, #423f3b 50%, #1a1816 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 229, 169, 0.8) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .main-window {
+            width: 100%;
+            max-width: 1600px;
+            height: 90vh;
+            max-height: 900px;
+            background: rgba(25, 23, 21, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 229, 169, 0.2);
+            border: 2px solid rgba(255, 229, 169, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            animation: windowAppear 0.8s ease;
+        }
+
+        @keyframes windowAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .window-header {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.15), rgba(66, 63, 59, 0.3));
+            padding: 20px 30px;
+            border-bottom: 2px solid rgba(255, 229, 169, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn.close { 
+            background: linear-gradient(135deg, #ff5f57, #ff3b30);
+            box-shadow: 0 2px 8px rgba(255, 95, 87, 0.4);
+        }
+        .control-btn.minimize { 
+            background: linear-gradient(135deg, #ffbd2e, #ffa500);
+            box-shadow: 0 2px 8px rgba(255, 189, 46, 0.4);
+        }
+        .control-btn.maximize { 
+            background: linear-gradient(135deg, #28ca42, #20a030);
+            box-shadow: 0 2px 8px rgba(40, 202, 66, 0.4);
+        }
+
+        .control-btn:hover {
+            transform: scale(1.2);
+            filter: brightness(1.2);
+        }
+
+        .window-title {
+            color: #ffe5a9;
+            font-size: 1.3em;
+            font-weight: 600;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        .nav-tab {
+            padding: 10px 25px;
+            background: rgba(255, 229, 169, 0.05);
+            border: 1px solid rgba(255, 229, 169, 0.2);
+            border-radius: 10px 10px 0 0;
+            color: #ffe5a9;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 229, 169, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.25), rgba(255, 229, 169, 0.15));
+            border-color: #ffe5a9;
+            box-shadow: 0 -5px 20px rgba(255, 229, 169, 0.3);
+        }
+
+        .window-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(66, 63, 59, 0.1), rgba(25, 23, 21, 0.3));
+        }
+
+        .window-content::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .window-content::-webkit-scrollbar-track {
+            background: rgba(66, 63, 59, 0.2);
+            border-radius: 10px;
+        }
+
+        .window-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ffe5a9, #d4b574);
+            border-radius: 10px;
+            border: 2px solid rgba(66, 63, 59, 0.2);
+        }
+
+        .window-content::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ffeebb, #ffe5a9);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .hero-title {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, #ffe5a9 0%, #fff8e1 50%, #ffe5a9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(255, 229, 169, 0.5);
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 229, 169, 0.4)); }
+            50% { filter: drop-shadow(0 0 40px rgba(255, 229, 169, 0.7)); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.6em;
+            color: #d4b574;
+            margin-bottom: 25px;
+            font-weight: 300;
+            letter-spacing: 6px;
+        }
+
+        .hero-description {
+            color: #e8d7b8;
+            font-size: 1.2em;
+            max-width: 900px;
+            margin: 0 auto 50px;
+            line-height: 1.9;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 35px;
+        }
+
+        .contact-card {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.1), rgba(66, 63, 59, 0.3));
+            padding: 25px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 229, 169, 0.2);
+            text-align: center;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .contact-card:hover {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.2), rgba(66, 63, 59, 0.4));
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(255, 229, 169, 0.3);
+            border-color: #ffe5a9;
+        }
+
+        .contact-icon {
+            font-size: 2.5em;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 5px 15px rgba(255, 229, 169, 0.5));
+        }
+
+        .contact-label {
+            color: #ffe5a9;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .contact-value {
+            color: #e8d7b8;
+            font-size: 0.9em;
+        }
+
+        .exp-card {
+            background: linear-gradient(135deg, rgba(66, 63, 59, 0.3), rgba(25, 23, 21, 0.5));
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #ffe5a9;
+            margin-bottom: 20px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exp-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 229, 169, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .exp-card:hover::before {
+            left: 100%;
+        }
+
+        .exp-card:hover {
+            transform: translateX(15px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(255, 229, 169, 0.2);
+            border-left-color: #fff8e1;
+        }
+
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .exp-title {
+            color: #ffe5a9;
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .exp-company {
+            color: #d4b574;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .exp-period {
+            color: #b8a070;
+            font-size: 0.9em;
+            padding: 8px 20px;
+            background: rgba(255, 229, 169, 0.15);
+            border-radius: 25px;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 229, 169, 0.2);
+        }
+
+        .exp-tasks {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+        }
+
+        .exp-tasks li {
+            color: #e8d7b8;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .exp-tasks li::before {
+            content: "◆";
+            color: #ffe5a9;
+            position: absolute;
+            left: 0;
+            font-size: 1.3em;
+        }
+
+        .education-card {
+            background: linear-gradient(135deg, rgba(66, 63, 59, 0.3), rgba(25, 23, 21, 0.5));
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid #ffe5a9;
+            margin-bottom: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .education-card:hover {
+            transform: translateX(15px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(255, 229, 169, 0.2);
+        }
+
+        .edu-title {
+            color: #ffe5a9;
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .edu-school {
+            color: #d4b574;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .edu-period {
+            color: #b8a070;
+            font-size: 0.9em;
+        }
+
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .skill-box {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.08), rgba(66, 63, 59, 0.3));
+            padding: 25px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 229, 169, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        .skill-box:hover {
+            border-color: #ffe5a9;
+            transform: translateY(-10px) rotate(1deg);
+            box-shadow: 0 25px 60px rgba(255, 229, 169, 0.25);
+        }
+
+        .skill-title {
+            color: #ffe5a9;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 229, 169, 0.3);
+        }
+
+        .skill-list {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+        }
+
+        .skill-list li {
+            color: #e8d7b8;
+            padding: 10px 18px;
+            background: rgba(66, 63, 59, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 229, 169, 0.1);
+            font-size: 0.95em;
+        }
+
+        .skill-list li:hover {
+            background: rgba(255, 229, 169, 0.15);
+            transform: translateX(10px);
+            border-color: rgba(255, 229, 169, 0.3);
+        }
+
+        .section-title {
+            color: #ffe5a9;
+            font-size: 1.8em;
+            margin: 40px 0 25px 0;
+            font-weight: 600;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 229, 169, 0.3);
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.2), rgba(255, 229, 169, 0.1));
+            color: #ffe5a9;
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 229, 169, 0.3);
+            font-weight: 500;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tag:hover {
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.3), rgba(255, 229, 169, 0.2));
+            transform: scale(1.15) rotate(-2deg);
+            box-shadow: 0 10px 35px rgba(255, 229, 169, 0.4);
+            border-color: #ffe5a9;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, rgba(255, 229, 169, 0.1), rgba(66, 63, 59, 0.2));
+            border-radius: 25px;
+            margin-top: 40px;
+            border: 2px solid rgba(255, 229, 169, 0.2);
+        }
+
+        .cta-title {
+            color: #ffe5a9;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .cta-subtitle {
+            color: #d4b574;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            padding: 20px 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-btn.primary {
+            background: linear-gradient(135deg, #ffe5a9, #fff8e1);
+            color: #423f3b;
+            box-shadow: 0 10px 35px rgba(255, 229, 169, 0.4);
+        }
+
+        .cta-btn.primary:hover {
+            transform: translateY(-5px) scale(1.08);
+            box-shadow: 0 20px 60px rgba(255, 229, 169, 0.6);
+        }
+
+        .cta-btn.secondary {
+            background: transparent;
+            color: #ffe5a9;
+            border: 3px solid #ffe5a9;
+        }
+
+        .cta-btn.secondary:hover {
+            background: rgba(255, 229, 169, 0.15);
+            transform: translateY(-5px) scale(1.08);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ffe5a9;
+            box-shadow: 0 0 20px rgba(255, 229, 169, 0.3);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(232, 215, 184, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .main-window {
+                height: 95vh;
+                border-radius: 10px;
+            }
+            .nav-tabs {
+                display: none;
+            }
+            .hero-title {
+                font-size: 2.5em;
+            }
+            .hero-subtitle {
+                font-size: 1.3em;
+            }
+            .window-content {
+                padding: 25px;
+            }
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="main-window">
+        <div class="window-header">
+            <div class="window-controls">
+                <div class="control-btn close"></div>
+                <div class="control-btn minimize"></div>
+                <div class="control-btn maximize"></div>
+            </div>
+            <div class="window-title">
+                <span>💼</span>
+                <span>Portfolio - Yosra Mahfoudhi</span>
+            </div>
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showSection('accueil')">Accueil</div>
+                <div class="nav-tab" onclick="showSection('experience')">Expérience</div>
+                <div class="nav-tab" onclick="showSection('formation')">Formation</div>
+                <div class="nav-tab" onclick="showSection('competences')">Compétences</div>
+                <div class="nav-tab" onclick="showSection('contact')">Contact</div>
+            </div>
+        </div>
+
+        <div class="window-content">
+            <!-- ACCUEIL -->
+            <div class="content-section active" id="accueil">
+                <div class="hero-section">
+                    <h1 class="hero-title">YOSRA MAHFOUDHI</h1>
+                    <div class="hero-subtitle">SUPPLY CHAIN MANAGER</div>
+                    
+                    <div class="contact-grid">
+                        <div class="contact-card">
+                            <div class="contact-icon">💼</div>
+                            <div class="contact-label">Expérience</div>
+                            <div class="contact-value">6+ Années</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-icon">🎓</div>
+                            <div class="contact-label">Formation</div>
+                            <div class="contact-value">MBA Supply Chain</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-icon">📧</div>
+                            <div class="contact-label">Email</div>
+                            <div class="contact-value">yosra.mahfoudhi20@gmail.com</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-icon">📱</div>
+                            <div class="contact-label">Téléphone</div>
+                            <div class="contact-value">+33 6 14 42 08 44</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE -->
+            <div class="content-section" id="experience">
+                <div class="exp-card">
+                    <div class="exp-header">
+                        <div>
+                            <div class="exp-title">Coordinatrice de Performances Fournisseurs</div>
+                            <div class="exp-company">METRO FRANCE - Nanterre</div>
+                        </div>
+                        <div class="exp-period">Septembre 2024 – 2025 | Alternance</div>
+                    </div>
+                    <ul class="exp-tasks">
+                        <li>Key User SCOT : analyse des anomalies, support aux approvisionneurs et pilotage des évolutions de l'outil</li>
+                        <li>Suivi et calcul des KPI de performance fournisseurs (OTIF, taux de service, litiges, délais)</li>
+                        <li>Gestion des pénalités : génération des avis, analyse des ruptures et traitement des contestations</li>
+                        <li>Automatisation de tableaux de bord Excel pour le reporting et la fiabilisation des données</li>
+                        <li>Collaboration avec les équipes appro, qualité et SI pour fiabiliser les flux</li>
+                        <li>Participation aux projets d'amélioration continue liés à la performance fournisseur</li>
+                    </ul>
+                </div>
+
+                <div class="exp-card">
+                    <div class="exp-header">
+                        <div>
+                            <div class="exp-title">Chargée de Mission Supply Chain</div>
+                            <div class="exp-company">METRO FRANCE - Nanterre</div>
+                        </div>
+                        <div class="exp-period">Mars 2024 – Septembre 2024 | Stage</div>
+                    </div>
+                    <ul class="exp-tasks">
+                        <li>Suivi des évolutions fonctionnelles et coordination avec le support international</li>
+                        <li>Traitement des demandes d'amélioration et support aux utilisateurs internes</li>
+                        <li>Accompagnement des fournisseurs dans l'usage de l'outil SCOT</li>
+                        <li>Création de KPI et reportings pour le pilotage de la performance</li>
+                        <li>Optimisation des revues de performance, scorecards et analyses OTIF</li>
+                    </ul>
+                </div>
+
+                <div class="exp-card">
+                    <div class="exp-header">
+                        <div>
+                            <div class="exp-title">Coordinatrice en Import et Export</div>
+                            <div class="exp-company">EPSP</div>
+                        </div>
+                        <div class="exp-period">Juin 2019 - Août 2023 | CDI</div>
+                    </div>
+                    <ul class="exp-tasks">
+                        <li>Coordination des transports internationaux (maritime, aérien, terrestre)</li>
+                        <li>Gestion du portefeuille clients et accompagnement de projets logistiques</li>
+                        <li>Analyse des besoins et conseil sur les solutions d'expédition internationale</li>
+                        <li>Suivi des acheminements et résolution des incidents logistique</li>
+                        <li>Réalisation des formalités douanières et documents de transit</li>
+                        <li>Préparation et suivi de la facturation des opérations import/export</li>
+                    </ul>
+                </div>
+
+                <div class="exp-card">
+                    <div class="exp-header">
+                        <div>
+                            <div class="exp-title">Consultante Import et Export</div>
+                            <div class="exp-company">S.O.M.A.S.T ROYAL FRET</div>
+                        </div>
+                        <div class="exp-period">Février 2018 - Juin 2019 | CDI</div>
+                    </div>
+                    <ul class="exp-tasks">
+                        <li>Suivi des flux import/export aériens et maritimes (complet et groupage)</li>
+                        <li>Coordination des bookings avec les compagnies aériennes et maritimes</li>
+                        <li>Planification des équipes opérationnelles et suivi des activités quotidiennes</li>
+                        <li>Gestion du service après-vente : traitement rapide des litiges clients et fournisseurs</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- FORMATION -->
+            <div class="content-section" id="formation">
+                <div class="education-card">
+                    <div class="edu-title">MBA Logistique & Management de la Supply Chain</div>
+                    <div class="edu-school">ESLSCA Paris - École de Commerce</div>
+                    <div class="edu-period">2023 – 2025</div>
+                </div>
+                <div class="education-card">
+                    <div class="edu-title">Certification FMIL : Fondamentaux du Management Industriel et Logistique</div>
+                    <div class="edu-school">Agilea-group</div>
+                    <div class="edu-period">2025 | Score : 73%</div>
+                </div>
+                <div class="education-card">
+                    <div class="edu-title">Licence Appliquée en Marketing</div>
+                    <div class="edu-school">Institut Supérieur des Études Technologiques de Tunis</div>
+                    <div class="edu-period">2014 – 2017</div>
+                </div>
+            </div>
+
+            <!-- COMPETENCES -->
+            <div class="content-section" id="competences">
+                <div class="skills-container">
+                    <div class="skill-box">
+                        <div class="skill-title">🎯 Pilotage Supply Chain</div>
+                        <ul class="skill-list">
+                            <li>Stratégies S&OP</li>
+                            <li>PDP, MRP</li>
+                            <li>Gestion des capacités</li>
+                            <li>Optimisation des flux</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-box">
+                        <div class="skill-title">📊 Data & Business Intelligence</div>
+                        <ul class="skill-list">
+                            <li>SAP</li>
+                            <li>Power BI</li>
+                            <li>Tableaux de bord</li>
+                            <li>Analyse de données</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-box">
+                        <div class="skill-title">💻 Systèmes d'Information</div>
+                        <ul class="skill-list">
+                            <li>ERP, CRM, APS</li>
+                            <li>WMS, TMS, OMS</li>
+                            <li>SCOT (Key User)</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-box">
+                        <div class="skill-title">📈 Gestion de Projets</div>
+                        <ul class="skill-list">
+                            <li>Planification</li>
+                            <li>Animation de réunions</li>
+                            <li>Suivi des échéances</li>
+                            <li>Gestion des ressources</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-box">
+                        <div class="skill-title">🔍 Résolution de Problèmes</div>
+                        <ul class="skill-list">
+                            <li>Brainstorming</li>
+                            <li>QQOQCP</li>
+                            <li>Ishikawa</li>
+                            <li>Root Cause Analysis</li>
+                        </ul>
+                    </div>
+
+                    <div class="skill-box">
+                        <div class="skill-title">🔄 Amélioration Continue</div>
+                        <ul class="skill-list">
+                            <li>Six Sigma</li>
+                            <li>PDCA</li>
+                            <li>SMED, 5S</li>
+                            <li>DMAIC</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="section-title">💎 Savoir-être</h3>
+                <div class="tags-container">
+                    <div class="tag">Autonomie & Rigueur</div>
+                    <div class="tag">Esprit d'initiative</div>
+                    <div class="tag">Capacité de synthèse</div>
+                    <div class="tag">Travail d'équipe</div>
+                    <div class="tag">Écoute active</div>
+                    <div class="tag">Leadership</div>
+                    <div class="tag">Communication</div>
+                </div>
+
+                <h3 class="section-title">🌍 Langues</h3>
+                <div class="tags-container">
+                    <div class="tag">🇫🇷 Français Bilingue</div>
+                    <div class="tag">🇬🇧 Anglais Professionnel</div>
+                    <div class="tag">🇹🇳 Arabe Bilingue</div>
+                </div>
+
+                <h3 class="section-title">✨ Centres d'Intérêts</h3>
+                <div class="tags-container">
+                    <div class="tag">💪 CrossFit & Grit</div>
+                    <div class="tag">✈️ Voyages</div>
+                    <div class="tag">📚 Littérature</div>
+                    <div class="tag">📷 Photographie</div>
+                </div>
+            </div>
+
+            <!-- CONTACT -->
+            <div class="content-section" id="contact">
+                <div class="cta-section">
+                    <h2 class="cta-title">Une Opportunité à Discuter ?</h2>
+                    <p class="cta-subtitle">Envoyez-moi un message directement</p>
+                    
+                    <form id="contactForm" style="max-width: 700px; margin: 40px auto; text-align: left;">
+                        <div style="margin-bottom: 25px;">
+                            <label style="display: block; color: #ffe5a9; font-weight: 600; margin-bottom: 10px; font-size: 1.1em;">Nom & Prénom *</label>
+                            <input type="text" id="name" required style="width: 100%; padding: 15px 20px; background: rgba(66, 63, 59, 0.3); border: 2px solid rgba(255, 229, 169, 0.3); border-radius: 12px; color: #e8d7b8; font-size: 1em; transition: all 0.3s ease;">
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <label style="display: block; color: #ffe5a9; font-weight: 600; margin-bottom: 10px; font-size: 1.1em;">Email *</label>
+                            <input type="email" id="email" required style="width: 100%; padding: 15px 20px; background: rgba(66, 63, 59, 0.3); border: 2px solid rgba(255, 229, 169, 0.3); border-radius: 12px; color: #e8d7b8; font-size: 1em; transition: all 0.3s ease;">
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <label style="display: block; color: #ffe5a9; font-weight: 600; margin-bottom: 10px; font-size: 1.1em;">Entreprise</label>
+                            <input type="text" id="company" style="width: 100%; padding: 15px 20px; background: rgba(66, 63, 59, 0.3); border: 2px solid rgba(255, 229, 169, 0.3); border-radius: 12px; color: #e8d7b8; font-size: 1em; transition: all 0.3s ease;">
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <label style="display: block; color: #ffe5a9; font-weight: 600; margin-bottom: 10px; font-size: 1.1em;">Sujet *</label>
+                            <input type="text" id="subject" required style="width: 100%; padding: 15px 20px; background: rgba(66, 63, 59, 0.3); border: 2px solid rgba(255, 229, 169, 0.3); border-radius: 12px; color: #e8d7b8; font-size: 1em; transition: all 0.3s ease;">
+                        </div>
+                        
+                        <div style="margin-bottom: 30px;">
+                            <label style="display: block; color: #ffe5a9; font-weight: 600; margin-bottom: 10px; font-size: 1.1em;">Message *</label>
+                            <textarea id="message" required rows="6" style="width: 100%; padding: 15px 20px; background: rgba(66, 63, 59, 0.3); border: 2px solid rgba(255, 229, 169, 0.3); border-radius: 12px; color: #e8d7b8; font-size: 1em; resize: vertical; transition: all 0.3s ease; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="cta-btn primary" style="width: 100%; border: none; cursor: pointer;">
+                            📧 Envoyer le Message
+                        </button>
+                    </form>
+                </div>
+
+                <div style="margin-top: 60px;">
+                    <h3 class="section-title">📬 Coordonnées Professionnelles</h3>
+                    <div class="contact-grid">
+                        <div class="contact-card">
+                            <div class="contact-icon">📧</div>
+                            <div class="contact-label">Email</div>
+                            <div class="contact-value">yosra.mahfoudhi20@gmail.com</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-icon">📱</div>
+                            <div class="contact-label">Téléphone</div>
+                            <div class="contact-value">+33 6 14 42 08 44</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-icon">💼</div>
+                            <div class="contact-label">Disponibilité</div>
+                            <div class="contact-value">Immédiate</div>
+                        </div>
+                        <div class="contact-card">
+                            <div class="contact-icon">🌍</div>
+                            <div class="contact-label">Mobilité</div>
+                            <div class="contact-value">France & International</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particles animation
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 60;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            
+            const size = Math.random() * 3 + 1;
+            const startX = Math.random() * 100;
+            const duration = Math.random() * 25 + 20;
+            const delay = Math.random() * 10;
+            
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = startX + '%';
+            particle.style.animationDuration = duration + 's';
+            particle.style.animationDelay = delay + 's';
+            
+            particlesContainer.appendChild(particle);
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Scroll to top of content
+            document.querySelector('.window-content').scrollTop = 0;
+        }
+
+        // Smooth animations on load
+        window.addEventListener('load', () => {
+            document.querySelector('.main-window').style.opacity = '1';
+        });
+
+        // Contact form handler
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const company = document.getElementById('company').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Construct email body
+            let body = `Nom: ${name}%0D%0A`;
+            body += `Email: ${email}%0D%0A`;
+            if (company) {
+                body += `Entreprise: ${company}%0D%0A`;
+            }
+            body += `%0D%0A${message}`;
+            
+            // Open email client with pre-filled information
+            window.location.href = `mailto:yosra.mahfoudhi20@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+            
+            // Optional: Reset form after submission
+            setTimeout(() => {
+                this.reset();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
